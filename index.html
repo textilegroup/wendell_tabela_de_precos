@@ -384,12 +384,6 @@ table.coef-table input:focus{outline:2px solid var(--s2); outline-offset:-1px;}
 td.coef-yellow{background:var(--edit-bg-ok);}
 td.coef-yellow input{background:var(--edit-bg-ok);}
 td.coef-readonly{background:var(--sunk); color:var(--ink-2); font-weight:600;}
-/* Markup: só leitura, mas é o número que resume a coluna — fica em
-   destaque, na fonte dos números. */
-td.coef-markup{
-  font-family:"Archivo Narrow",Archivo,Arial,sans-serif;
-  font-size:13.5px; font-weight:800; color:var(--ink);
-}
 @media (max-width:560px){
   table.coef-table th, table.coef-table td{padding:4px 2px; font-size:10.5px;}
   table.coef-table thead th{font-size:8.5px;}
@@ -1101,137 +1095,24 @@ body.coef-foco .coef-tabs{pointer-events:none; opacity:.45;}
 @keyframes toast-out{to{opacity:0; transform:translateY(6px) scale(.98);}}
 @media (prefers-reduced-motion:reduce){.toast,.toast.leaving{animation:none;}}
 
-/* ===== Celular: uma ficha por produto =====
-   Abaixo de 720px a tabela de colunas dá lugar a uma ficha por produto: o
-   cabeçalho da ficha traz código, cor e IPI; embaixo, UMA LINHA POR TABELA de
-   preço, com a comissão daquela tabela ao lado; e no rodapé da ficha, custo e
-   simulação. A comissão vem do atributo data-comm que o render grava em cada
-   célula de preço — CSS não consegue puxar a linha de comissões do rodapé.
-   Os rótulos de cada linha saem do data-label, que já existia. */
+/* ===== Celular: a tabela continua tabela =====
+   A "Tabela completa" é sempre linha e coluna, em qualquer largura: o
+   ajuste automático (fitTablesToScreen) encolhe cada bloco de categoria
+   até caber na tela, sem reformatar nada. Quando o corpo fica pequeno
+   demais para ler, o caminho é o Modo foco, que mostra um item por vez em
+   tamanho grande — é para isso que ele existe.
+   Abaixo ficam só os alvos de toque e os tamanhos de cabeçalho. */
 @media screen and (max-width:720px){
   .cat-block{width:auto;}
   .cat-heading{padding:6px 10px 5px;}
   .cat-heading h2{font-size:11px; letter-spacing:.06em;}
   .cat-count{font-size:9.5px;}
-
-  table.price-table{display:block; width:100%; table-layout:auto; font-size:11px;}
-  .price-table thead{display:none;}
-  .price-table tbody{display:block;}
-  /* A linha de comissões do rodapé sai: a comissão passou a viver em cada
-     linha de preço da ficha. */
-  .price-table tbody tr.commission-row{display:none;}
-
-  .price-table tbody tr{
-    display:grid; grid-template-columns:auto 1fr auto auto;
-    align-items:baseline;
-    padding:6px 10px 7px;
-    border-top:1px solid var(--line-2);
-  }
-  .price-table tbody tr:first-child{border-top:0;}
-  /* Fundo por linha, nunca por célula solta */
-  .price-table tbody tr:nth-child(even) td,
-  .price-table tbody tr.row-selected td{background:transparent !important;}
-  .price-table tbody tr:nth-child(even){background:color-mix(in srgb, var(--ink) 2.5%, transparent);}
-  .price-table tbody tr.row-selected{
-    background:color-mix(in srgb, var(--wine) 5%, transparent);
-    box-shadow:inset 2px 0 0 var(--wine-ink);
-  }
-  .price-table tbody tr:hover td{background:transparent;}
-  .price-table tbody tr:last-child td:first-child,
-  .price-table tbody tr:last-child td:last-child{border-radius:0;}
-
-  .price-table tbody td{
-    padding:1px 0; border:0 !important; text-align:right;
-    min-width:0; white-space:nowrap;
-  }
-  /* --- cabeçalho da ficha: código | cor | IPI, todos na linha 1 ---
-     O grid-row explícito é necessário: o IPI é a última célula do DOM e, sem
-     ele, a colocação automática jogaria o IPI para depois dos preços. */
-  .price-table tbody td.code{
-    grid-column:1; grid-row:1; text-align:left;
-    font-size:12.5px; padding-bottom:3px;
-  }
-  .price-table tbody td.color-cell{
-    grid-column:2; grid-row:1; text-align:left; padding-left:10px;
-    font-size:10.5px; color:var(--ink-2);
-  }
-  .price-table tbody td.color-cell .swatch{width:7px; height:7px; margin-right:5px;}
-  .price-table tbody td.ipi{
-    grid-column:3; grid-row:1;
-    font-size:10.5px; color:var(--ink-2); font-weight:600;
-  }
-  /* Controles de gestão no canto da primeira linha da ficha */
-  .price-table tbody td.adm-col{
-    grid-column:4; grid-row:1; justify-self:end;
-    padding:0 0 0 8px !important;
-  }
+  /* Alvos de toque dos controles que ficam dentro da tabela */
   .adm-ctl button{width:24px; height:24px;}
-  .price-table tbody td.ipi::before{
-    content:attr(data-label) " "; font-size:8.5px; font-weight:700;
-    letter-spacing:.07em; color:var(--ink-2);
-    font-family:"Archivo",Arial,sans-serif;
-  }
-  /* --- uma linha por tabela: rótulo | preço | comissão --- */
-  .price-table tbody td.price{
-    grid-column:1 / -1;
-    display:grid; grid-template-columns:1fr auto auto;
-    align-items:baseline; gap:0 10px;
-    font-size:12px;
-  }
-  .price-table tbody td.price::before{
-    content:attr(data-label);
-    font-family:"Archivo",Arial,sans-serif;
-    font-size:8.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
-    color:var(--ink-2); text-align:left;
-    overflow:hidden; text-overflow:ellipsis;
-  }
-  .price-table tbody td.price::after{
-    content:attr(data-comm);
-    font-family:"Archivo",Arial,sans-serif;
-    font-size:9.5px; font-weight:600; color:var(--ink-2);
-    min-width:40px; text-align:right;
-  }
-  .price-table tbody td.price[data-comm=""]::after{content:"";}
-  /* --- rodapé da ficha: custo e simulação --- */
-  .price-table tbody td.cost-col,
-  .price-table tbody td.sim-col{
-    grid-column:1 / -1;
-    display:flex; align-items:center; justify-content:space-between; gap:10px;
-    font-size:11px;
-  }
-  .price-table tbody td.cost-col::before,
-  .price-table tbody td.sim-col::before{
-    content:attr(data-label);
-    font-family:"Archivo",Arial,sans-serif;
-    font-size:8.5px; font-weight:700; letter-spacing:.07em; text-transform:uppercase;
-    color:var(--ink-2); text-align:left;
-    overflow:hidden; text-overflow:ellipsis;
-  }
-  /* No DOM a simulação vem antes do custo; na ficha a ordem pedida é custo e
-     depois simulação. Em grid, 'order' resolve sem mexer no render. */
-  .price-table tbody td.cost-col{
-    order:1; margin-top:4px; padding-top:4px;
-    border-top:1px solid var(--line-2) !important;
-  }
-  .price-table tbody td.sim-col{order:2;}
-  /* Sem custo (Representante), o traço de separação fica na simulação */
-  .price-table tbody td.sim-col:first-of-type{margin-top:4px;}
-  /* Grupo recolhido: a célula vazia que só segura o lugar da coluna some */
-  .price-table tbody td.sim-col:empty{display:none;}
-  .price-table tbody td.sim-col.sim-dim{opacity:.7;}
   input.sim-input{width:66px; font-size:11px; padding:3px 5px; border-radius:6px;}
   input.sim-input.sim-comm, input.sim-input.sim-margin-in{width:52px;}
   button.sim-clear{width:14px; height:14px; font-size:8px;}
   button.pick-dot{width:14px; height:14px; margin-right:3px;}
-
-  /* Marcado: contorno em volta da linha do preço */
-  .price-table tbody tr.row-selected td.pick-cell.picked,
-  .price-table tbody td.pick-cell.picked{
-    background:color-mix(in srgb, var(--wine) 7%, transparent) !important;
-    box-shadow:inset 0 0 0 1.2px var(--wine-ink);
-    border-radius:6px; padding:2px 7px !important;
-  }
-  td.pick-cell:not(.picked):hover{box-shadow:none; background:transparent !important;}
 
   /* Cabeçalho do painel recolhível: título numa linha, contador e botão na
      linha de baixo — em vez de espremer o título em três linhas. */
@@ -1252,8 +1133,6 @@ body.coef-foco .coef-tabs{pointer-events:none; opacity:.45;}
 /* Telas bem estreitas: só aperta as margens da página */
 @media screen and (max-width:430px){
   .page{padding-left:7px; padding-right:7px;}
-  .price-table tbody tr{padding:5px 9px 6px;}
-  .price-table tbody td.color-cell{padding-left:8px;}
 }
 
 @media screen and (max-width:640px){
@@ -1907,6 +1786,16 @@ button.foco-mode.on{background:var(--wine); border-color:var(--wine); color:#fff
           <button data-val="gerencia" class="locked" id="txt-btn-ger">Gerencial</button>
         </div>
       </div>
+      <!-- Exibição: a tabela inteira, ou o modo foco — que abre uma janela
+           própria, com busca e fichas dentro dela. Fica ao lado do Módulo
+           porque é a mesma pergunta: como a lista vai aparecer. -->
+      <div class="field">
+        <span class="field-label" id="txt-viewModeLabel">Exibição</span>
+        <div class="segmented" id="viewModeSeg">
+          <button data-val="tabela" class="active" id="txt-btn-viewTable">Tabela completa</button>
+          <button data-val="item" id="txt-btn-viewItem">Modo foco</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1971,7 +1860,7 @@ button.foco-mode.on{background:var(--wine); border-color:var(--wine); color:#fff
           </label>
           <label class="usd-campo" id="usdCampo" hidden>
             <span id="txt-usdCampoLabel">Nova taxa</span>
-            <input type="number" id="usdInput" step="0.0001" min="0" placeholder="5,2000">
+            <input type="number" id="usdInput" step="0.0001" min="0" placeholder="0,0000">
           </label>
         </div>
         <button class="btn btn-outline" id="pdfFullBtn"><svg class="ico" aria-hidden="true"><use href="#i-print"></use></svg><span id="txt-pdfFullBtn">Gerar tabela completa em PDF</span></button>
@@ -1992,17 +1881,6 @@ button.foco-mode.on{background:var(--wine); border-color:var(--wine); color:#fff
       <div class="field grow" id="catField">
         <span class="field-label" id="txt-categoryLabel">Categoria</span>
         <div class="chipset" id="catChips"></div>
-      </div>
-    </div>
-    <!-- Exibição: a tabela inteira, ou a consulta por item — que abre
-         uma janela própria, com busca e fichas dentro dela. -->
-    <div class="field-row" style="margin-top:16px;">
-      <div class="field">
-        <span class="field-label" id="txt-viewModeLabel">Exibição</span>
-        <div class="segmented" id="viewModeSeg">
-          <button data-val="tabela" class="active" id="txt-btn-viewTable">Tabela completa</button>
-          <button data-val="item" id="txt-btn-viewItem">Modo foco</button>
-        </div>
       </div>
     </div>
     <!-- A busca é o último controle do painel: fica encostada nas tabelas,
@@ -2059,7 +1937,7 @@ button.foco-mode.on{background:var(--wine); border-color:var(--wine); color:#fff
             </label>
             <label class="usd-campo" id="focoUsdNova" hidden>
               <span id="txt-focoUsdNovaLabel">Nova taxa</span>
-              <input type="number" id="focoUsdInput" step="0.0001" min="0" placeholder="5,2000">
+              <input type="number" id="focoUsdInput" step="0.0001" min="0" placeholder="0,0000">
             </label>
           </div>
         </div>
@@ -2476,9 +2354,8 @@ const I18N = {
     coefQuemVe:"Tabelas 1 a 4: Representante · 5: só Gerencial",
     coefHint:"Ajuste margem, comissão, ICMS e PIS/COFINS de cada ICMS. O markup é o mesmo nas duas visões — o Representante enxerga as tabelas 1 a 4 e a 5 fica só no Gerencial. Os preços são recalculados automaticamente.",
     coefAjuste:"Ajuste", coefMargem:"Margem", coefComissao:"Comissão", coefVartabs:"Var. entre tabelas",
-    coefMarkup:"Markup aplicado",
     coefIcms:"ICMS", coefPis:"PIS/COFINS",
-    coefAjusteHint:"\"Ajuste\" não é aplicado na fórmula de preço atual — mantido apenas como referência da planilha original. \"Markup aplicado\" é o multiplicador que leva do custo ao preço de cada tabela: 1 ÷ (1 − impostos − comissão − margem).",
+    coefAjusteHint:"\"Ajuste\" não é aplicado na fórmula de preço atual — mantido apenas como referência da planilha original.",
     coefReset:"Restaurar valores originais desta versão",
     coefSave:"Salvar alterações",
     coefResetConfirm:"Restaurar os valores originais desta versão? As alterações feitas nela serão perdidas.",
@@ -2584,9 +2461,8 @@ const I18N = {
     coefQuemVe:"Tables 1 to 4: sales rep · 5: Management only",
     coefHint:"Adjust margin, commission, ICMS and PIS/COFINS for each ICMS rate. The markup is the same in both views — the sales rep sees tables 1 to 4 and table 5 stays in Management. Every price is recalculated automatically.",
     coefAjuste:"Adjustment", coefMargem:"Margin", coefComissao:"Commission", coefVartabs:"Var. between tables",
-    coefMarkup:"Applied markup",
     coefIcms:"ICMS", coefPis:"PIS/COFINS",
-    coefAjusteHint:"\"Adjustment\" is not applied in the current price formula — kept only as a reference from the original spreadsheet. \"Applied markup\" is the multiplier from cost to the price of each table: 1 ÷ (1 − taxes − commission − margin).",
+    coefAjusteHint:"\"Adjustment\" is not applied in the current price formula — kept only as a reference from the original spreadsheet.",
     coefReset:"Restore this version's original values",
     coefSave:"Save changes",
     coefResetConfirm:"Restore the original values for this version? Changes made to it will be lost.",
@@ -2696,15 +2572,6 @@ function coefAtual(key){
   return (COEF_PEND && COEF_PEND.key === key) ? COEF_PEND.params : DATA.params[key];
 }
 
-function computeMarkups(key){
-  const p = coefAtual(key);
-  const base = p.icms + p.pis*(1-p.icms);
-  return p.margins.map((m,i)=>{
-    const den = 1 - (base + (p.commissions[i]||0) + m);
-    return den > 0.0001 ? 1/den : null;
-  });
-}
-
 function computeVarTabs(key){
   const p = coefAtual(key);
   const base = p.icms + p.pis*(1-p.icms);
@@ -2790,28 +2657,20 @@ function renderCoefPanel(){
   for(let i=0;i<n;i++){ thead += '<th>'+t('tableCol')+' '+(i+1)+'</th>'; }
   thead += '</tr></thead>';
 
-  const markups = computeMarkups(key);
-  const mkFmt = v => (v === null)
-    ? '—'
-    : v.toLocaleString(locale, {minimumFractionDigits:3, maximumFractionDigits:3}) + '×';
-
   let rowAjuste = '<tr><th>'+t('coefAjuste')+'</th>';
   let rowMargem = '<tr><th>'+t('coefMargem')+'</th>';
   let rowComissao = '<tr><th>'+t('coefComissao')+'</th>';
-  let rowMarkup = '<tr><th>'+t('coefMarkup')+'</th>';
   let rowVarTabs = '<tr><th>'+t('coefVartabs')+'</th>';
   for(let i=0;i<n;i++){
     rowAjuste += '<td>'+coefInput(pctInput(p.adjust[i]), 'coef-in', 'data-field="adjust" data-index="'+i+'"')+'</td>';
     rowMargem += '<td class="coef-yellow">'+coefInput(pctInput(p.margins[i]), 'coef-in', 'data-field="margins" data-index="'+i+'"')+'</td>';
     rowComissao += '<td>'+coefInput(pctInput(p.commissions[i]), 'coef-in', 'data-field="commissions" data-index="'+i+'"')+'</td>';
-    rowMarkup += '<td class="coef-readonly coef-markup">'+mkFmt(markups[i])+'</td>';
     rowVarTabs += '<td class="coef-readonly">'+pctFmt(varTabs[i])+'%</td>';
   }
-  rowAjuste += '</tr>'; rowMargem += '</tr>'; rowComissao += '</tr>';
-  rowMarkup += '</tr>'; rowVarTabs += '</tr>';
+  rowAjuste += '</tr>'; rowMargem += '</tr>'; rowComissao += '</tr>'; rowVarTabs += '</tr>';
 
-  table.innerHTML = cols + thead + '<tbody>' + rowMargem + rowComissao + rowAjuste
-                  + rowMarkup + rowVarTabs + '</tbody>';
+  table.innerHTML = cols + thead + '<tbody>' + rowMargem + rowComissao
+                  + rowAjuste + rowVarTabs + '</tbody>';
 
   // ICMS e PIS/COFINS são os mesmos para toda a versão: ficam numa faixa
   // acima da tabela, e não em uma coluna lateral (economiza largura).
