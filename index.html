@@ -793,6 +793,12 @@ button.sim-clear.on{opacity:1; border-color:var(--wine-soft); color:var(--wine-i
 
 /* Atalho de simulação no painel de filtros (essencial no celular) */
 .filters-actions{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+.filters-actions .fa-sep{
+  flex:none; width:1px; align-self:stretch; min-height:30px;
+  background:var(--line); margin:0 3px;
+}
+/* Sem a chave da taxa (módulo Representante) não há o que separar. */
+.usd-ctl[hidden] + .fa-sep{display:none;}
 .sim-ctl{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
 .sim-ctl .sim-ctl-toggle{font-weight:700;}
 /* No atalho fora da tabela há largura de sobra: mantém lado a lado */
@@ -1460,13 +1466,23 @@ button.fc-x{
 }
 button.fc-x:hover{background:var(--wine); color:#fff;}
 
-.foco-pick{display:grid; gap:8px; margin-bottom:14px; max-width:720px;}
+.foco-pick{
+  display:grid; gap:8px; margin-bottom:14px; max-width:720px;
+  /* Coluna presa à largura disponível: sem isso o grid cresce até o
+     min-content do item mais largo e vaza a tela do celular. */
+  grid-template-columns:minmax(0,1fr);
+  /* Com o catálogo inteiro aberto, a lista rola dentro de si mesma — as
+     fichas já escolhidas continuam logo abaixo. */
+  max-height:52vh; overflow-y:auto; align-content:start;
+  overscroll-behavior:contain;
+}
+.foco-pick-title{position:sticky; top:0; background:var(--bg); padding-top:2px; z-index:1;}
 .foco-pick-title{
   margin:0 0 2px; font-size:14.5px; font-weight:700; letter-spacing:.07em;
   text-transform:uppercase; color:var(--ink-3);
 }
 button.foco-opt{
-  display:flex; align-items:center; gap:9px; width:100%; text-align:left;
+  display:flex; align-items:center; gap:9px; width:100%; min-width:0; text-align:left;
   background:var(--card); border:1px solid var(--line); border-radius:11px;
   padding:13px 14px; cursor:pointer; font:inherit; color:var(--ink);
 }
@@ -1475,10 +1491,12 @@ button.foco-opt .swatch{
   display:inline-block; width:11px; height:11px; border-radius:50%; flex:none;
   border:1px solid var(--line); box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
 }
-.fo-code{font-family:"Archivo Narrow",Archivo,Arial,sans-serif; font-size:21.5px; font-weight:800;}
+.fo-code{font-family:"Archivo Narrow",Archivo,Arial,sans-serif; font-size:21.5px; font-weight:800;
+  flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .fo-color{font-size:16.5px; color:var(--ink-2); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
 .fo-cat{margin-left:auto; font-size:13px; font-weight:700; letter-spacing:.05em;
-  text-transform:uppercase; color:var(--ink-3); white-space:nowrap;}
+  text-transform:uppercase; color:var(--ink-3); white-space:nowrap;
+  flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis;}
 
 .foco-card{
   background:var(--card); border:1px solid var(--line); border-radius:14px;
@@ -1560,12 +1578,14 @@ button.foto-fechar:hover{background:var(--wine); border-color:var(--wine);}
   padding:12px 18px; border-bottom:1px solid var(--line-2);
 }
 .foco-tier:last-child{border-bottom:0;}
-.ft-l{display:flex; flex-direction:column; gap:2px; min-width:0;}
-.ft-name{font-size:19px; font-weight:700; letter-spacing:.04em;
+.ft-l{display:flex; flex-direction:column; gap:1px; min-width:0;}
+/* Entrelinha justa: o texto cresce dentro da altura que a linha já tinha
+   (a espessura é dada pelo preço, à direita). */
+.ft-name{font-size:24px; font-weight:800; letter-spacing:.03em; line-height:1;
   text-transform:uppercase; color:var(--ink-2);}
 .ft-sub{
-  display:flex; flex-wrap:wrap; gap:1px 14px;
-  font-size:17px; color:var(--ink-3); line-height:1.3;
+  display:flex; flex-wrap:wrap; gap:0 14px;
+  font-size:21px; color:var(--ink-3); line-height:1.05;
 }
 .ft-tag{white-space:nowrap;}
 .ft-price{
@@ -1636,8 +1656,8 @@ button.foco-mode.on{background:var(--wine); border-color:var(--wine); color:#fff
 @media (max-width:359px){
   .foco-code{font-size:30px;}
   .ft-price{font-size:29px;}
-  .ft-name{font-size:17px;}
-  .ft-sub{font-size:15.5px;}
+  .ft-name{font-size:20px;}
+  .ft-sub{font-size:18px;}
 }
 @media print{
   .foco-modal{display:none !important;}
@@ -1863,6 +1883,10 @@ button.foco-mode.on{background:var(--wine); border-color:var(--wine); color:#fff
             <input type="number" id="usdInput" step="0.0001" min="0" placeholder="0,0000">
           </label>
         </div>
+        <!-- Separa a simulação (que muda o que está em tela) dos botões de
+             PDF (que geram arquivo): são duas coisas diferentes na mesma
+             barra. Some junto com a chave, no módulo Representante. -->
+        <span class="fa-sep" aria-hidden="true"></span>
         <button class="btn btn-outline" id="pdfFullBtn"><svg class="ico" aria-hidden="true"><use href="#i-print"></use></svg><span id="txt-pdfFullBtn">Gerar tabela completa em PDF</span></button>
         <button class="btn btn-outline" id="pdfBtn"><svg class="ico" aria-hidden="true"><use href="#i-print"></use></svg><span id="txt-pdfBtn">Gerar PDF</span></button>
       </div>
@@ -2241,6 +2265,9 @@ const state = {
   // guarda a ordem de entrada; focoModes, o modo de simulação de cada card.
   focoOn: false,
   focoBusca: '',
+  // Campo de busca em foco: a lista inteira de itens cadastrados fica à
+  // mostra, e vai filtrando conforme o texto digitado.
+  focoLista: false,
   focoCodes: [],
   focoModes: {}
 };
@@ -2286,6 +2313,7 @@ const I18N = {
     focoHintTitle:"Escolha o item",
     focoHintText:"Digite o código ou a cor no campo acima e toque no item. Pode adicionar quantos quiser — cada um vira um card aqui embaixo.",
     focoNoMatch:"Nenhum item encontrado para essa busca.",
+    focoPickTodos:(n)=> "Todos os itens (" + n + ") — toque para adicionar, ou digite para filtrar",
     focoPickTitle:(n)=> n + (n===1 ? " item encontrado — toque para adicionar"
                                    : " itens encontrados — toque para adicionar"),
     focoRemove:"Tirar este item", focoClearSim:"Limpar simulação",
@@ -2394,6 +2422,7 @@ const I18N = {
     focoHintTitle:"Pick an item",
     focoHintText:"Type the code or colour in the field above and tap the item. Add as many as you like — each one becomes a card below.",
     focoNoMatch:"No item found for this search.",
+    focoPickTodos:(n)=> "All items (" + n + ") — tap to add, or type to filter",
     focoPickTitle:(n)=> n + (n===1 ? " item found — tap to add" : " items found — tap to add"),
     focoRemove:"Remove this item", focoClearSim:"Clear simulation",
     fotoAmpliar:"Enlarge the product photo", fotoFechar:"Close",
@@ -3329,7 +3358,9 @@ function bindSelection(block, codigosEmTela){
 // escolhido vira um minicard na busca e uma ficha grande no corpo.
 function focoCandidatos(block){
   const q = (state.focoBusca || '').trim().toLowerCase();
-  if(!q) return [];
+  // Campo aberto e vazio: a lista inteira, para escolher sem ter que
+  // lembrar o código de cabeça.
+  if(!q) return state.focoLista ? block.rows.slice() : [];
   const terms = q.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
   if(!terms.length) return [];
   return block.rows.filter(r=>{
@@ -3494,9 +3525,13 @@ function renderFoco(block, cont){
   wrap.className = 'foco-wrap';
   let html = '';
 
-  if(busca && cands.length){
+  // A lista aparece quando há texto digitado OU quando o campo está em
+  // foco — aí ela é o catálogo inteiro.
+  const mostraLista = !!busca || state.focoLista;
+  if(mostraLista && cands.length){
     html += '<div class="foco-pick"><p class="foco-pick-title">'
-          + escAttr(t('focoPickTitle')(cands.length)) + '</p>';
+          + escAttr(busca ? t('focoPickTitle')(cands.length)
+                          : t('focoPickTodos')(cands.length)) + '</p>';
     cands.forEach(r=>{
       html += '<button class="foco-opt" type="button" data-code="'+escAttr(r.code)+'">'
            +  focoSwatch(r.color)
@@ -4146,7 +4181,28 @@ document.getElementById('focoUsdInput').addEventListener('input', (e)=>{
 });
 document.getElementById('focoBusca').addEventListener('input', (e)=>{
   state.focoBusca = e.target.value;
+  state.focoLista = true;
   atualizaFoco();
+});
+// Clicar no campo abre a lista; sair dela fecha. O clique numa opção tira o
+// foco do campo por um instante e o devolve em seguida (focoAdicionar), por
+// isso o fechamento espera para ver onde o foco parou.
+let focoListaTimer = null;
+document.getElementById('focoBusca').addEventListener('focus', ()=>{
+  clearTimeout(focoListaTimer);
+  if(state.focoLista) return;
+  state.focoLista = true;
+  atualizaFoco();
+});
+document.getElementById('focoBusca').addEventListener('blur', ()=>{
+  clearTimeout(focoListaTimer);
+  focoListaTimer = setTimeout(()=>{
+    const el = document.activeElement;
+    if(el && el.closest && el.closest('.foco-pick, .foco-box-busca')) return;
+    if(!state.focoLista) return;
+    state.focoLista = false;
+    atualizaFoco();
+  }, 180);
 });
 // Enter adiciona o primeiro item da lista — digitou o código, já entrou.
 document.getElementById('focoBusca').addEventListener('keydown', (e)=>{
@@ -4160,6 +4216,15 @@ document.addEventListener('keydown', (ev)=>{
   // A foto ampliada fecha primeiro; só depois a janela.
   const fm = document.getElementById('fotoModal');
   if(fm && !fm.hidden) return;
+  // E a lista suspensa fecha antes da janela.
+  if(state.focoLista){
+    ev.preventDefault();
+    state.focoLista = false;
+    const si = document.getElementById('focoBusca');
+    if(si) si.blur();
+    atualizaFoco();
+    return;
+  }
   fecharFocoJanela();
 });
 
@@ -4370,7 +4435,12 @@ window.addEventListener('afterprint', ()=>{
   if(btn) btn.classList.toggle('locked', !MODO_GER);
 })();
 
-render();
+// O módulo de entrada segue a credencial: com a senha de gestão a tela já
+// abre no Gerencial — é o que essa pessoa veio ver, e trocar na mão toda
+// vez era passo perdido. Sem a senha, o botão fica trancado e a entrada é
+// o Representante.
+if(MODO_GER) setAudience('gerencia');
+else render();
 
 // Catálogo sincronizado: avisa uma vez, já com a tela montada.
 if(SYNC_INFO && SYNC_INFO.n_novos){
