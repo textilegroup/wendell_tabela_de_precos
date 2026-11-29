@@ -1578,7 +1578,10 @@ button.foto-fechar:hover{background:var(--wine); border-color:var(--wine);}
   padding:12px 18px; border-bottom:1px solid var(--line-2);
 }
 .foco-tier:last-child{border-bottom:0;}
-.ft-l{display:flex; flex-direction:column; gap:1px; min-width:0;}
+/* A coluna da esquerda toma a folga da linha: assim a divisória encosta no
+   preço, em vez de boiar no meio do espaço vazio. */
+.ft-l{display:flex; flex-direction:column; gap:1px; min-width:0; flex:1 1 auto;}
+.ft-sep{flex:none; width:1px; align-self:stretch; background:var(--line-2); margin:0 2px;}
 /* Entrelinha justa: o texto cresce dentro da altura que a linha já tinha
    (a espessura é dada pelo preço, à direita). */
 .ft-name{font-size:24px; font-weight:800; letter-spacing:.03em; line-height:1;
@@ -3483,7 +3486,8 @@ function focoFicha(row, block){
     html += '<div class="foco-tier"><span class="ft-l">'
          +  '<span class="ft-name">'+t('tableCol')+' '+(i+1)+'</span>'
          +  (sub ? '<span class="ft-sub">'+sub+'</span>' : '')
-         +  '</span><span class="ft-price">'+fmtBRL(row.prices[i])
+         +  '</span><span class="ft-sep" aria-hidden="true"></span>'
+         +  '<span class="ft-price">'+fmtBRL(row.prices[i])
          +  tagUsd(row.prices[i], row)+'</span></div>';
   });
 
