@@ -3410,8 +3410,16 @@ function focoAdicionar(code){
   state.focoBusca = '';
   const si = document.getElementById('focoBusca');
   if(si) si.value = '';
+  // A lista se recolhe: a ficha recém-criada é o que interessa agora.
+  // Tocar no campo outra vez (ou digitar) traz a lista de volta.
+  state.focoLista = false;
+  clearTimeout(focoListaTimer);
   atualizaFoco();
-  if(si) si.focus();
+  // O cursor volta para o campo — no celular isso mantém o teclado de pé
+  // para quem vai digitar o próximo código. Devolver o foco dispara o
+  // evento 'focus', que reabriria a lista: esta bandeira o deixa passar
+  // uma vez.
+  if(si){ focoIgnoraAbertura = true; si.focus(); }
 }
 
 // Minicards dos itens escolhidos, logo abaixo da busca.
@@ -4188,11 +4196,25 @@ document.getElementById('focoBusca').addEventListener('input', (e)=>{
 // foco do campo por um instante e o devolve em seguida (focoAdicionar), por
 // isso o fechamento espera para ver onde o foco parou.
 let focoListaTimer = null;
-document.getElementById('focoBusca').addEventListener('focus', ()=>{
+// Ligada só no instante em que focoAdicionar devolve o cursor ao campo.
+let focoIgnoraAbertura = false;
+function abreListaFoco(){
   clearTimeout(focoListaTimer);
   if(state.focoLista) return;
   state.focoLista = true;
   atualizaFoco();
+}
+document.getElementById('focoBusca').addEventListener('focus', ()=>{
+  clearTimeout(focoListaTimer);
+  if(focoIgnoraAbertura){ focoIgnoraAbertura = false; return; }
+  abreListaFoco();
+});
+// O campo pode continuar com o cursor e a lista fechada (logo depois de
+// escolher um item). Aí não há novo 'focus' para reabrir — o clique é que
+// traz a lista de volta.
+document.getElementById('focoBusca').addEventListener('click', ()=>{
+  focoIgnoraAbertura = false;
+  abreListaFoco();
 });
 document.getElementById('focoBusca').addEventListener('blur', ()=>{
   clearTimeout(focoListaTimer);
